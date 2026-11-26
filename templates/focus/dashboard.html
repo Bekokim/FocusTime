@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+    <header class="page-header dashboard-header">
+        <div>
+            <p class="eyebrow dashboard-date" data-current-date>{% now "j E Y" %}</p>
+            <h1>Таймер фокуса</h1>
+            <p class="page-description">Работайте короткими отрезками и отдыхайте между ними.</p>
+        </div>
+        <span class="date-chip"><span class="icon icon-clock" aria-hidden="true"></span>Метод Pomodoro</span>
+    </header>
+
+    <noscript><p class="notice">Для работы таймера включите JavaScript в браузере.</p></noscript>
+    <div class="dashboard-grid">
+        <section class="timer-card" aria-label="Таймер" data-timer>
+            <div class="mode-switch" role="group" aria-label="Режим таймера">
+                <button type="button" data-mode="focus" aria-pressed="true">Фокус</button>
+                <button type="button" data-mode="short" aria-pressed="false">Короткий перерыв</button>
+                <button type="button" data-mode="long" aria-pressed="false">Длинный перерыв</button>
+            </div>
+            <div class="timer-ring" data-ring>
+                <div class="timer-face">
+                    <span class="timer-status" data-timer-status aria-live="polite">Готов к старту</span>
+                    <span class="timer-number" data-time role="timer">{{ app_state.preferences.focus_minutes|stringformat:"02d" }}:00</span>
+                </div>
+            </div>
+            <div class="timer-controls">
+                <button class="timer-start" type="button" data-toggle>
+                    <span class="play-glyph" aria-hidden="true"></span>
+                    <span data-toggle-label>Начать фокус</span>
+                </button>
+                <button class="timer-reset" type="button" data-reset disabled>Сбросить</button>
+            </div>
+            <div class="task-field" data-task-field>
+                <label for="focus-task">Задача <span>(по желанию)</span></label>
+                <input id="focus-task" type="text" maxlength="120" placeholder="Например, прочитать главу" data-task>
+            </div>
+        </section>
+
+        <aside class="progress-card surface" aria-labelledby="progress-title">
+            <div class="daily-progress">
+                <div class="section-heading">
+                    <span class="section-icon mint"><span class="icon icon-target" aria-hidden="true"></span></span>
+                    <h2 id="progress-title">Сегодня</h2>
+                </div>
+                <p class="daily-total"><strong data-today-total>0</strong> <span>мин в фокусе</span></p>
+                <progress data-goal-progress value="0" max="{{ app_state.preferences.daily_goal_minutes }}" aria-label="Прогресс к дневной цели"></progress>
+                <div class="progress-caption">
+                    <span>Цель <span data-daily-goal>{{ app_state.preferences.daily_goal_minutes }}</span> мин</span>
+                    <strong data-goal-percent>0%</strong>
+                </div>
+            </div>
+            <div class="week-progress">
+                <div class="section-heading">
+                    <span class="section-icon soft-lavender"><span class="icon icon-bars" aria-hidden="true"></span></span>
+                    <h2>За 7 дней</h2>
+                </div>
+                <div class="week-chart" data-week-chart role="list" aria-label="Минуты фокуса за последние семь дней"></div>
+                <div class="week-summary">
+                    <span>Всего за неделю</span>
+                    <strong><span data-week-total>0</span> мин</strong>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <section class="surface history-card" aria-labelledby="history-title">
+        <div class="history-header">
+            <div class="section-heading">
+                <span class="section-icon soft-lavender"><span class="icon icon-clock" aria-hidden="true"></span></span>
+                <h2 id="history-title">Последние сессии</h2>
+            </div>
+            <a class="text-button" href="{% url 'history' %}">Вся история</a>
+        </div>
+        {% include "focus/session_list.html" with limit=5 %}
+    </section>
+{% endblock %}

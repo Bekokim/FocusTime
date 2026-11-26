@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+    <header class="page-header">
+        <h1>Вход в аккаунт</h1>
+        <p class="page-description">Сохраняйте историю фокуса и настройки между устройствами.</p>
+    </header>
+    <form class="surface auth-form" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% include "accounts/fields.html" %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="primary-button" type="submit">Войти</button>
+        <p class="form-note">Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
+    </form>
+{% endblock %}

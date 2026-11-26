@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Настройки{% endblock %}
+{% block content %}
+    <header class="page-header">
+        <h1>Настройки</h1>
+        <p class="page-description">Настройте длительность таймера и цель на день.</p>
+    </header>
+
+    <form class="surface preferences-form" method="post" data-preferences-form>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="section-heading">
+            <span class="section-icon soft-lavender"><span class="icon icon-sliders" aria-hidden="true"></span></span>
+            <h2>Длительность в минутах</h2>
+        </div>
+        <div class="preferences-fields">
+            {% for field in form %}
+                {% if field.name != 'sound' %}
+                    <div class="form-field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+        <label class="sound-field">{{ form.sound }} <span>{{ form.sound.label }}</span></label>
+        {{ form.sound.errors }}
+        <div class="form-actions">
+            <button class="primary-button" type="submit">Сохранить</button>
+            <span class="form-status" role="status" data-preferences-status>{% for message in messages %}{{ message }}{% endfor %}</span>
+        </div>
+        {% if not user.is_authenticated %}
+            <p class="form-note">В гостевом режиме настройки сохраняются в этом браузере.</p>
+        {% endif %}
+    </form>
+{% endblock %}

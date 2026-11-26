@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}История{% endblock %}
+{% block content %}
+    <header class="page-header">
+        <h1>История сессий</h1>
+        <p class="page-description">Завершённые сессии фокуса и потраченное время.</p>
+    </header>
+    <section class="surface history-card full-history" aria-labelledby="history-title">
+        <div class="history-header">
+            <div class="section-heading">
+                <span class="section-icon soft-lavender"><span class="icon icon-clock" aria-hidden="true"></span></span>
+                <h2 id="history-title">Сессии фокуса</h2>
+            </div>
+            <a class="text-button" href="{% url 'dashboard' %}">К таймеру</a>
+        </div>
+        {% include "focus/session_list.html" with limit=25 %}
+        {% if page and page.paginator.num_pages > 1 %}
+            <nav class="pagination" aria-label="Страницы истории">
+                {% if page.has_previous %}
+                    <a class="text-button" href="?page={{ page.previous_page_number }}">Предыдущая</a>
+                {% endif %}
+                <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+                {% if page.has_next %}
+                    <a class="text-button" href="?page={{ page.next_page_number }}">Следующая</a>
+                {% endif %}
+            </nav>
+        {% elif not user.is_authenticated %}
+            <div class="pagination" data-more-history hidden>
+                <button class="text-button" type="button">Показать ещё</button>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

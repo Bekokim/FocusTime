@@ -1,0 +1,66 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#202c29">
+    <meta name="description" content="Таймер Pomodoro, история сессий и ежедневная цель фокуса.">
+    <title>{% block title %}Таймер{% endblock %} · FocusTime</title>
+    <link rel="stylesheet" href="{% static 'focustime.css' %}">
+    {% if app_state %}<script src="{% static 'focustime.js' %}" defer></script>{% endif %}
+</head>
+<body>
+    <a class="skip-link" href="#main">К содержимому</a>
+    <div class="layout">
+        <aside class="sidebar">
+            <a class="brand" href="{% url 'dashboard' %}">
+                <span class="brand-mark" aria-hidden="true"><i></i></span>
+                <span>Focus<span class="brand-accent">Time</span></span>
+            </a>
+            {% with current=request.resolver_match.url_name %}
+                <nav class="nav" aria-label="Основная навигация">
+                    <a href="{% url 'dashboard' %}" {% if current == 'dashboard' %}aria-current="page"{% endif %}>
+                        <span class="icon icon-clock" aria-hidden="true"></span>Таймер
+                    </a>
+                    <a href="{% url 'history' %}" {% if current == 'history' %}aria-current="page"{% endif %}>
+                        <span class="icon icon-bars" aria-hidden="true"></span>История
+                    </a>
+                    <a href="{% url 'preferences' %}" {% if current == 'preferences' %}aria-current="page"{% endif %}>
+                        <span class="icon icon-sliders" aria-hidden="true"></span>Настройки
+                    </a>
+                </nav>
+            {% endwith %}
+            <div class="sidebar-account">
+                {% if user.is_authenticated %}
+                    <div class="account-info">
+                        <span class="account-avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
+                        <span class="account-name">{{ user.username }}</span>
+                    </div>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="account-action" type="submit">Выйти</button>
+                    </form>
+                {% else %}
+                    <div class="account-info">
+                        <span class="account-avatar" aria-hidden="true"><i class="icon icon-user"></i></span>
+                        <span>Гостевой режим</span>
+                    </div>
+                    <a class="account-action" href="{% url 'login' %}">Войти в аккаунт</a>
+                {% endif %}
+            </div>
+        </aside>
+        <main class="main" id="main">
+            <div class="content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    {% if app_state %}
+        {{ app_state|json_script:"app-state" }}
+        {% if user.is_authenticated %}
+            <form id="session-form" action="{% url 'complete-session' %}" hidden>{% csrf_token %}</form>
+        {% endif %}
+    {% endif %}
+</body>
+</html>

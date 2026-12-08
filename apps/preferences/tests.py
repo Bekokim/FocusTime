@@ -14,6 +14,8 @@ class PreferencesTests(TestCase):
             'short_break_minutes': 7,
             'long_break_minutes': 20,
             'daily_goal_minutes': 100,
+            'theme': Preferences.Theme.DARK,
+            'focus_scene': Preferences.FocusScene.CANDLE,
         }
         response = self.client.post(reverse('preferences'), {**values, 'focus_minutes': 0})
         self.assertIn('focus_minutes', response.context['form'].errors)
@@ -22,3 +24,5 @@ class PreferencesTests(TestCase):
         self.assertRedirects(self.client.post(reverse('preferences'), values), reverse('preferences'))
         dashboard = self.client.get(reverse('dashboard'))
         self.assertEqual(dashboard.context['app_state']['preferences'], {**values, 'sound': False})
+        self.assertContains(dashboard, 'data-theme="dark"')
+        self.assertContains(dashboard, 'data-scene="candle"')

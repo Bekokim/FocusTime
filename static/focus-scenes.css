@@ -1,0 +1,190 @@
+.timer-display {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .65rem clamp(1rem, 5cqi, 2rem);
+    width: 100%;
+}
+.focus-scene {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 6.65rem;
+    aspect-ratio: 1;
+    color: var(--accent);
+    pointer-events: none;
+}
+.focus-scene[data-scene="none"] { display: none; }
+.scene-art { position: relative; display: none; }
+[data-scene="hourglass"] .hourglass,
+[data-scene="candle"] .candle,
+[data-scene="cradle"] .cradle,
+[data-scene="reactor"] .reactor { display: block; }
+
+.hourglass { width: 61%; height: 83%; }
+.hourglass::before, .hourglass::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0 -6% auto;
+    height: 3px;
+    background: #a4a4a4;
+    content: "";
+}
+.hourglass::after { inset: auto -6% 0; }
+.hourglass-chamber {
+    position: absolute;
+    inset-inline: 7%;
+    height: 49%;
+    clip-path: var(--glass);
+    background: #707070;
+}
+.hourglass-chamber::before {
+    position: absolute;
+    inset: 1px 2px;
+    clip-path: var(--glass);
+    background: #202020;
+    content: "";
+}
+.hourglass-upper {
+    --glass: polygon(0 0, 100% 0, 93% 33%, 73% 66%, 56% 100%, 44% 100%, 27% 66%, 7% 33%);
+    top: 2px;
+}
+.hourglass-lower {
+    --glass: polygon(44% 0, 56% 0, 73% 34%, 93% 67%, 100% 100%, 0 100%, 7% 67%, 27% 34%);
+    bottom: 2px;
+}
+.hourglass-chamber i {
+    position: absolute;
+    inset: auto 2px 2px;
+    height: 76%;
+    border-radius: 50% 50% 0 0 / 14% 14% 0 0;
+    background: currentColor;
+    transform-origin: bottom;
+    transition: transform 280ms linear;
+}
+.hourglass-upper i { transform: scaleY(var(--remaining, 1)); }
+.hourglass-lower i { transform: scaleY(calc(1 - var(--remaining, 1))); }
+.sand-stream {
+    position: absolute;
+    inset: 49% auto auto calc(50% - 1px);
+    width: 2px;
+    height: 34%;
+    background: repeating-linear-gradient(to bottom, currentColor 0 2px, transparent 2px 4px);
+    opacity: 0;
+    animation: sand-fall 540ms linear infinite;
+    transition: opacity 220ms ease;
+}
+[data-timer-state="running"] .sand-stream,
+[data-timer-state="paused"] .sand-stream { opacity: .85; }
+
+.candle { width: 88%; height: 88%; }
+.candle::after {
+    position: absolute;
+    inset: auto 23% 2%;
+    height: 2px;
+    background: #808080;
+    content: "";
+}
+.candle-stick {
+    position: absolute;
+    inset: auto 36% 4%;
+    height: calc(22% + 31% * var(--remaining, 1));
+    border-radius: 5px 5px 2px 2px;
+    background: linear-gradient(90deg, #888, #ececec 42%, #b7b7b7 86%, #858585);
+    box-shadow: inset 0 4px #d6d6d6;
+    transition: height 280ms linear;
+}
+.candle-wick { position: absolute; inset: auto calc(50% - 1px) 100%; height: 5px; background: #888; }
+.candle-flame {
+    position: absolute;
+    inset: auto auto calc(100% + 3px) 50%;
+    width: 13px;
+    height: 24px;
+    border-radius: 70% 30% 48% 52% / 82% 64% 36% 18%;
+    background: radial-gradient(ellipse at 49% 83%, #fff 1%, var(--accent) 45%, #999 100%);
+    box-shadow: 0 0 14px #c2c4a875;
+    transform: translateX(-50%);
+    transform-origin: 50% 100%;
+    animation: flame-breathe 3.2s ease-in-out infinite alternate;
+}
+.candle-halo {
+    position: absolute;
+    inset: auto 11% calc(8% + 31% * var(--remaining, 1));
+    aspect-ratio: 1;
+    background: radial-gradient(circle, #c2c4a834, transparent 65%);
+    transition: bottom 280ms linear, opacity 350ms ease;
+}
+[data-timer-state="done"] :is(.candle-flame, .candle-halo) { opacity: 0; }
+
+.cradle { width: 100%; height: 76%; border-bottom: 2px solid #777; }
+.cradle-rail {
+    position: absolute;
+    inset: 5% 7% auto;
+    height: 2px;
+    background: #999;
+}
+.cradle-balls { position: absolute; inset: 6% 14% 11%; display: flex; }
+.cradle-balls span { position: relative; width: 20%; transform-origin: top center; }
+.cradle-balls span::before {
+    position: absolute;
+    inset: 0 auto 18% 50%;
+    width: 1px;
+    background: #9b9b9b;
+    content: "";
+}
+.cradle-balls span::after {
+    position: absolute;
+    inset: auto 0 0;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 33% 28%, #fafafa, #aaa 40%, #666 80%);
+    content: "";
+}
+.cradle-left { animation: cradle-left 3.6s ease-in-out infinite; }
+.cradle-right { animation: cradle-right 3.6s ease-in-out infinite; }
+
+.reactor {
+    width: 81%;
+    aspect-ratio: 1;
+    border: 2px solid #818181;
+    border-radius: 50%;
+    background: radial-gradient(circle, #313131 0 50%, #191919 51%);
+    box-shadow: inset 0 0 0 4px #262626, 0 0 0 4px #fff1;
+}
+.reactor-rotor {
+    position: absolute;
+    inset: 11%;
+    border: 4px dashed currentColor;
+    border-radius: 50%;
+    opacity: .78;
+    animation: reactor-turn 28s linear infinite;
+}
+.reactor-core {
+    position: absolute;
+    inset: 30%;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 12%, var(--accent) 33%, #2d2d2d 69%);
+    box-shadow: 0 0 12px #c2c4a85c;
+    animation: reactor-breathe 5s ease-in-out infinite alternate;
+}
+
+.scene-motion { animation-play-state: paused; }
+[data-timer-state="ready"] .scene-motion { animation-name: none; }
+[data-timer-state="running"] .scene-motion { animation-play-state: running; }
+@keyframes sand-fall { to { background-position: 0 4px; } }
+@keyframes flame-breathe { to { transform: translateX(-50%) rotate(7deg) scale(.91, 1.06); } }
+@keyframes cradle-left { 24% { transform: rotate(28deg); } 48%, 100% { transform: rotate(0); } }
+@keyframes cradle-right { 0%, 48% { transform: rotate(0); } 74% { transform: rotate(-28deg); } }
+@keyframes reactor-turn { to { transform: rotate(360deg); } }
+@keyframes reactor-breathe { to { transform: scale(.89); opacity: .74; } }
+
+@container (max-width: 32rem) {
+    .timer-display { flex-direction: column; }
+    .focus-scene { width: 4.7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .focus-scene { --remaining: 1; }
+    .sand-stream { display: none; }
+}

@@ -14,7 +14,7 @@ class PreferencesForm(ModelForm):
         model = Preferences
         fields = (
             'focus_minutes', 'short_break_minutes', 'long_break_minutes',
-            'daily_goal_minutes', 'sound',
+            'daily_goal_minutes', 'sound', 'theme', 'focus_scene',
         )
         widgets = {
             'focus_minutes': NumberInput(attrs={'max': 120}),

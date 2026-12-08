@@ -34,7 +34,15 @@
         if (element.textContent !== next) element.textContent = next;
     }
 
-    let preferences = guest ? read('preferences', app.preferences) : app.preferences;
+    function readPreferences() {
+        return guest ? { ...app.preferences, ...read('preferences', {}) } : app.preferences;
+    }
+
+    let preferences = readPreferences();
+    function applyTheme() {
+        document.documentElement.dataset.theme = preferences.theme;
+    }
+    applyTheme();
 
     function readyTimer(mode = 'focus', task = '') {
         const duration = preferences[modes[mode].minutes] * 60_000;
@@ -78,7 +86,7 @@
     const timerCard = query('[data-timer]');
     const time = query('[data-time]');
     const timerStatus = query('[data-timer-status]');
-    const ring = query('[data-ring]');
+    const focusScene = query('[data-focus-scene]');
     const toggleLabel = query('[data-toggle-label]');
     const resetButton = query('[data-reset]');
     const modeButtons = document.querySelectorAll('[data-mode]');
@@ -102,6 +110,8 @@
     const dayFormat = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long' });
     let historyLimit = Number(list?.dataset.limit);
     const serverRecords = new Map((app.sessions ?? []).map((record) => [record.id, record]));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let modeAnimation;
 
     function renderTimer() {
         if (!timerCard) return;
@@ -114,7 +124,8 @@
             .map((value) => String(value).padStart(2, '0')).join(':');
         text(time, display);
         document.title = running ? display + ' · FocusTime' : 'Таймер · FocusTime';
-        ring.style.setProperty('--timer-progress', remaining / timer.duration * 100 + '%');
+        timerCard.style.setProperty('--remaining', Math.min(1, remaining / timer.duration));
+        if (focusScene.dataset.scene !== preferences.focus_scene) focusScene.dataset.scene = preferences.focus_scene;
 
         const mode = modes[timer.mode];
         const statuses = { ready: 'Готов к старту', running: mode.active, paused: 'На паузе', done: 'Завершено' };
@@ -127,8 +138,18 @@
         text(timerStatus, statuses[timer.status]);
         text(toggleLabel, labels[timer.status]);
         resetButton.disabled = timer.status === 'ready';
-        timerCard.dataset.timerState = timer.status;
-        timerCard.dataset.modeActive = timer.mode;
+        if (timerCard.dataset.timerState !== timer.status) timerCard.dataset.timerState = timer.status;
+        if (timerCard.dataset.modeActive !== timer.mode) {
+            const previousMode = timerCard.dataset.modeActive;
+            timerCard.dataset.modeActive = timer.mode;
+            if (previousMode && !reducedMotion.matches) {
+                modeAnimation?.cancel();
+                modeAnimation = time.animate(
+                    [{ opacity: 0.45, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+                    { duration: 220, easing: 'ease-out' },
+                );
+            }
+        }
         for (const button of modeButtons) {
             const selected = button.dataset.mode === timer.mode;
             button.setAttribute('aria-pressed', String(selected));
@@ -346,9 +367,13 @@
             event.preventDefault();
             for (const key of Object.keys(preferences)) {
                 const input = settingsForm.elements[key];
-                preferences[key] = input.type === 'checkbox' ? input.checked : input.valueAsNumber;
+                if (input.type === 'checkbox') preferences[key] = input.checked;
+                else if (input.type === 'number') preferences[key] = input.valueAsNumber;
+                else preferences[key] = input.value;
             }
             const persisted = write('preferences', preferences);
+            applyTheme();
+            if (persisted) document.cookie = 'focustime_theme=' + preferences.theme + '; Path=/; Max-Age=31536000; SameSite=Lax';
             text(query('[data-preferences-status]'), persisted ? 'Настройки сохранены.' : 'Браузер не разрешил сохранить настройки.');
         });
     }
@@ -372,7 +397,8 @@
             void syncSessions();
         }
         if (guest && event.key === storagePrefix + 'preferences') {
-            preferences = read('preferences', app.preferences);
+            preferences = readPreferences();
+            applyTheme();
             if (timer.status === 'ready') timer = readyTimer(timer.mode, timer.task);
             renderRecords();
             renderTimer();
@@ -382,7 +408,8 @@
     window.addEventListener('pageshow', (event) => {
         if (event.persisted) {
             timer = read('timer', readyTimer());
-            if (guest) preferences = read('preferences', app.preferences);
+            preferences = readPreferences();
+            applyTheme();
             if (timer.status === 'ready') timer = readyTimer(timer.mode, timer.task);
         }
         tick();

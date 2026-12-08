@@ -7,10 +7,7 @@
     </header>
     <section class="surface history-card full-history" aria-labelledby="history-title">
         <div class="history-header">
-            <div class="section-heading">
-                <span class="section-icon soft-lavender"><span class="icon icon-clock" aria-hidden="true"></span></span>
-                <h2 id="history-title">Сессии фокуса</h2>
-            </div>
+            <h2 id="history-title">Сессии фокуса</h2>
             <a class="text-button" href="{% url 'dashboard' %}">К таймеру</a>
         </div>
         {% include "focus/session_list.html" with limit=25 %}

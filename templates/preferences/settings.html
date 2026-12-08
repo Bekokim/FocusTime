@@ -3,19 +3,16 @@
 {% block content %}
     <header class="page-header">
         <h1>Настройки</h1>
-        <p class="page-description">Настройте длительность таймера и цель на день.</p>
+        <p class="page-description">Настройте таймер, тему и анимацию.</p>
     </header>
 
     <form class="surface preferences-form" method="post" data-preferences-form>
         {% csrf_token %}
         {{ form.non_field_errors }}
-        <div class="section-heading">
-            <span class="section-icon soft-lavender"><span class="icon icon-sliders" aria-hidden="true"></span></span>
-            <h2>Длительность в минутах</h2>
-        </div>
+        <h2>Длительность в минутах</h2>
         <div class="preferences-fields">
             {% for field in form %}
-                {% if field.name != 'sound' %}
+                {% if field.field.widget.input_type == 'number' %}
                     <div class="form-field">
                         {{ field.label_tag }}
                         {{ field }}
@@ -26,6 +23,21 @@
         </div>
         <label class="sound-field">{{ form.sound }} <span>{{ form.sound.label }}</span></label>
         {{ form.sound.errors }}
+        <section class="preferences-appearance">
+            <h2>Внешний вид</h2>
+            <div class="preferences-fields">
+                <div class="form-field">
+                    {{ form.theme.label_tag }}
+                    {{ form.theme }}
+                    {{ form.theme.errors }}
+                </div>
+                <div class="form-field">
+                    {{ form.focus_scene.label_tag }}
+                    {{ form.focus_scene }}
+                    {{ form.focus_scene.errors }}
+                </div>
+            </div>
+        </section>
         <div class="form-actions">
             <button class="primary-button" type="submit">Сохранить</button>
             <span class="form-status" role="status" data-preferences-status>{% for message in messages %}{{ message }}{% endfor %}</span>

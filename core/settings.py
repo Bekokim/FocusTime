@@ -48,6 +48,7 @@ ALLOWED_HOSTS = list(dict.fromkeys(host.strip() for host in configured_hosts if 
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -58,6 +59,14 @@ INSTALLED_APPS = [
     'apps.focus.apps.FocusConfig',
     'apps.preferences.apps.PreferencesConfig',
 ]
+
+JAZZMIN_SETTINGS = {
+    'site_title': 'Админка FocusTime',
+    'site_header': 'FocusTime',
+    'site_brand': 'FocusTime',
+    'welcome_sign': 'Вход в админку FocusTime',
+    'copyright': 'FocusTime',
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

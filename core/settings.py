@@ -23,16 +23,26 @@ if ENV_FILE.is_file():
     environ.Env.read_env(ENV_FILE, encoding='utf-8-sig')
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+ON_VERCEL = os.environ.get('VERCEL') == '1'
+DEBUG = not ON_VERCEL and os.environ.get('DJANGO_DEBUG', '1') == '1'
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-focustime-local-development')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured('DJANGO_SECRET_KEY is required when DEBUG is disabled.')
+    SECRET_KEY = 'django-insecure-focustime-local-development'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+default_hosts = '' if ON_VERCEL else 'localhost,127.0.0.1,[::1]'
+configured_hosts = os.environ.get('DJANGO_ALLOWED_HOSTS', default_hosts).split(',')
+if ON_VERCEL:
+    configured_hosts.extend(os.environ.get(key, '') for key in (
+        'VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_URL', 'VERCEL_BRANCH_URL',
+    ))
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
-ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1]').split(',')
+ALLOWED_HOSTS = list(dict.fromkeys(host.strip() for host in configured_hosts if host.strip()))
 
 
 # Application definition
@@ -103,6 +113,8 @@ if database_url := os.environ.get('DATABASE_URL'):
         **database.get('OPTIONS', {}),
     }
     DATABASES['default'] = database
+elif ON_VERCEL:
+    raise ImproperlyConfigured('DATABASE_URL is required on Vercel. Configure a PostgreSQL database.')
 
 
 # Password validation

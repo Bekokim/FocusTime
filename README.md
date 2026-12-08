@@ -30,6 +30,12 @@
 
 Django открывает SSL-соединение с PostgreSQL. Таблицы пользователей, сессий Django, фокуса и настроек находятся в отдельной схеме `focustime`. Оставляйте эту схему вне списка **Exposed schemas**. Авторизация выполняется через Django. [Документация о схемах Supabase](https://supabase.com/docs/guides/api/using-custom-schemas)
 
+## Vercel
+
+В окружении Vercel задайте `DJANGO_SECRET_KEY` и PostgreSQL `DATABASE_URL`. Если пароль хранится отдельно от URL, добавьте `DATABASE_PASSWORD`. Включите доступ к системным переменным Vercel. Django получает из них домены проекта и использует HTTPS для cookie. Дополнительные домены можно задать в `DJANGO_ALLOWED_HOSTS` через запятую. [Системные переменные Vercel](https://vercel.com/docs/environment-variables/system-environment-variables)
+
+Примените миграции к базе командой `manage.py setup_supabase` перед развёртыванием версии, которая использует новую схему. Статические файлы собирает Vercel.
+
 ## Проверка
 
 ```powershell
